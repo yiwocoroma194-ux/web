@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auth • PROJEX</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+        body { background-color: #000; color: #fff; font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        input { background: #0a0a0a; border: 1px solid rgba(255,255,255,0.1); color: white; transition: 0.2s; border-radius: 0; }
+        input:focus { border-color: #3b82f6; outline: none; }
+        .boxy-btn { border: 1px solid rgba(255,255,255,0.1); transition: 0.2s; }
+        .boxy-btn:hover { background-color: rgba(255,255,255,0.05); }
+        #toast { position: fixed; bottom: 20px; right: 20px; background: #3b82f6; color: #000; padding: 12px 24px; font-family: 'JetBrains Mono', monospace; font-weight: bold; z-index: 9999; display: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-6">
+    <div id="toast"></div>
+    <a href="index.html" class="absolute top-6 left-6 text-gray-400 hover:text-white font-mono text-sm boxy-btn px-4 py-2">← BACK TO HOME</a>
+
+    <div class="w-full max-w-md border border-white/10 bg-[#050505] p-8 boxy-btn relative">
+        <div class="flex flex-col items-center mb-8">
+            <div class="bg-[#3b82f6] text-black font-bold px-3 py-1 mb-4 text-xl font-mono">PA</div>
+            <h2 class="text-2xl font-bold tracking-widest">SYSTEM_AUTH</h2>
+        </div>
+
+        <div class="flex border-b border-white/10 mb-6 font-mono text-sm tracking-widest">
+            <button onclick="switchTab('login')" id="tab-login" class="flex-1 py-3 text-[#3b82f6] border-b-2 border-[#3b82f6]">LOGIN</button>
+            <button onclick="switchTab('register')" id="tab-register" class="flex-1 py-3 text-gray-500 hover:text-white">REGISTER</button>
+        </div>
+
+        <div id="form-login" class="space-y-4">
+            <div>
+                <label class="text-xs font-mono text-gray-400 mb-2 block tracking-widest">EMAIL_ADDRESS</label>
+                <input id="login-email" type="email" class="w-full px-4 py-3 font-mono text-sm" placeholder="admin@projex.com">
+            </div>
+            <div>
+                <label class="text-xs font-mono text-gray-400 mb-2 block tracking-widest">PASSWORD</label>
+                <input id="login-pass" type="password" class="w-full px-4 py-3 font-mono text-sm" placeholder="••••••••">
+            </div>
+            <div onclick="showForgotModal()" class="text-[#3b82f6] text-xs font-mono text-right cursor-pointer hover:underline mt-2">Forgot Password?</div>
+            <button onclick="handleLogin(this)" class="w-full py-3 bg-[#3b82f6] hover:bg-blue-400 text-black font-bold font-mono text-sm tracking-widest mt-4 transition-colors">
+                AUTHENTICATE ->
+            </button>
+        </div>
+
+        <div id="form-register" class="space-y-4 hidden">
+            <div>
+                <label class="text-xs font-mono text-gray-400 mb-2 block tracking-widest">EMAIL_ADDRESS</label>
+                <input id="register-email" type="email" class="w-full px-4 py-3 font-mono text-sm" placeholder="admin@projex.com">
+            </div>
+            <div>
+                <label class="text-xs font-mono text-gray-400 mb-2 block tracking-widest">PASSWORD</label>
+                <input id="register-pass" type="password" class="w-full px-4 py-3 font-mono text-sm" placeholder="••••••••">
+            </div>
+            <button onclick="handleRegister(this)" class="w-full py-3 border border-[#3b82f6] text-[#3b82f6] hover:bg-[#3b82f6] hover:text-black font-bold font-mono text-sm tracking-widest mt-4 transition-colors">
+                INITIALIZE_ACCOUNT ->
+            </button>
+        </div>
+    </div>
+
+    <div id="modal-otp" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50">
+        <div class="w-full max-w-md border border-white/10 bg-[#050505] p-8">
+            <h3 class="text-xl font-bold mb-2 tracking-widest">AWAITING_OTP</h3>
+            <p class="text-xs font-mono text-gray-400 mb-6">Code sent to: <span id="otp-email-display" class="text-[#3b82f6]"></span></p>
+            <input id="otp-input" type="text" maxlength="6" class="w-full px-4 py-4 font-mono text-3xl text-center tracking-[0.5em] mb-4 bg-[#111] border border-[#3b82f6]/30 text-white focus:border-[#3b82f6] outline-none" placeholder="000000">
+            <div class="flex gap-x-2 mb-4">
+                <button onclick="closeModal('modal-otp')" class="w-1/3 py-3 border border-white/10 text-gray-400 hover:text-white font-mono text-xs transition-colors">CANCEL</button>
+                <button onclick="verifyOTP(this)" class="w-2/3 py-3 bg-[#3b82f6] text-black font-bold font-mono text-xs hover:bg-blue-400 transition-colors">VERIFY_CODE</button>
+            </div>
+            <div class="text-center">
+                <button onclick="resendOTP(this)" class="text-gray-500 hover:text-[#3b82f6] text-xs font-mono underline transition-colors">Resend Code</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-forgot" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50">
+        <div class="w-full max-w-md border border-white/10 bg-[#050505] p-8">
+            <h3 class="text-xl font-bold mb-2 tracking-widest">RESET_PASSWORD</h3>
+            <p class="text-xs font-mono text-gray-400 mb-6">Enter email to receive reset link.</p>
+            <input id="forgot-email" type="email" class="w-full px-4 py-3 font-mono text-sm mb-4" placeholder="admin@projex.com">
+            <div class="flex gap-x-2">
+                <button onclick="closeModal('modal-forgot')" class="w-1/3 py-3 border border-white/10 text-gray-400 hover:text-white font-mono text-xs transition-colors">CANCEL</button>
+                <button onclick="sendPasswordReset(this)" class="w-2/3 py-3 bg-[#3b82f6] text-black font-bold font-mono text-xs hover:bg-blue-400 transition-colors">SEND_LINK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "https://projexauth.site/v1";
+        let pendingRegisterEmail = null;
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.innerText = msg; t.style.display = "block";
+            setTimeout(() => t.style.display = "none", 3000);
+        }
+
+        function switchTab(tab) {
+            document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
+            document.getElementById('tab-login').className = `flex-1 py-3 font-mono text-sm tracking-widest ${tab === 'login' ? 'text-[#3b82f6] border-b-2 border-[#3b82f6]' : 'text-gray-500 hover:text-white'}`;
+            document.getElementById('tab-register').className = `flex-1 py-3 font-mono text-sm tracking-widest ${tab === 'register' ? 'text-[#3b82f6] border-b-2 border-[#3b82f6]' : 'text-gray-500 hover:text-white'}`;
+        }
+
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; document.getElementById(id).classList.add('hidden'); }
+        function showForgotModal() { document.getElementById('modal-forgot').style.display = 'flex'; document.getElementById('modal-forgot').classList.remove('hidden'); }
+
+        async function handleLogin(btn) {
+            const og = btn.innerHTML; btn.innerHTML = "VERIFYING..."; btn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE}/auth/login`, {
+                    method: "POST", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email: document.getElementById("login-email").value.trim(), password: document.getElementById("login-pass").value })
+                });
+                if (!res.ok) throw new Error("Invalid credentials");
+                const data = await res.json();
+                localStorage.setItem("r_auth_token", data.token);
+                window.location.href = "dashboard.html";
+            } catch(e) { showToast("ERR: " + e.message); btn.innerHTML = og; btn.disabled = false; }
+        }
+
+        async function handleRegister(btn) {
+            const og = btn.innerHTML; btn.innerHTML = "PROCESSING..."; btn.disabled = true;
+            const email = document.getElementById("register-email").value.trim();
+            const password = document.getElementById("register-pass").value;
+            if(!email || !password) { showToast("ERR: Missing fields"); btn.innerHTML = og; btn.disabled = false; return; }
+            try {
+                const res = await fetch(`${API_BASE}/auth/register`, {
+                    method: "POST", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    pendingRegisterEmail = email;
+                    document.getElementById("otp-email-display").innerText = email;
+                    const mod = document.getElementById("modal-otp");
+                    mod.classList.remove('hidden'); mod.style.display = 'flex';
+                    showToast("OTP Sent");
+                } else { showToast("ERR: " + (data.detail || "Registration failed")); }
+            } catch(e) { showToast("ERR: Network Timeout"); }
+            btn.innerHTML = og; btn.disabled = false;
+        }
+
+        async function verifyOTP(btn) {
+            const og = btn.innerHTML; btn.innerHTML = "WAIT..."; btn.disabled = true;
+            const otp = document.getElementById("otp-input").value.trim();
+            try {
+                const res = await fetch(`${API_BASE}/auth/verify-otp`, {
+                    method: "POST", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email: pendingRegisterEmail, otp })
+                });
+                if(res.ok) {
+                    showToast("Verified! Please login.");
+                    closeModal("modal-otp");
+                    switchTab('login');
+                } else { showToast("ERR: Invalid OTP"); }
+            } catch(e) { showToast("ERR: Network Error"); }
+            btn.innerHTML = og; btn.disabled = false;
+        }
+
+        async function resendOTP(btn) {
+            if(!pendingRegisterEmail) return;
+            const og = btn.innerHTML; btn.innerHTML = "Sending...";
+            try {
+                const res = await fetch(`${API_BASE}/auth/resend-otp`, {
+                    method: "POST", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email: pendingRegisterEmail })
+                });
+                if(res.ok) showToast("New OTP Sent");
+                else showToast("ERR: Resend failed");
+            } catch(e) { showToast("ERR: Network Error"); }
+            btn.innerHTML = og;
+        }
+
+        async function sendPasswordReset(btn) {
+            const email = document.getElementById("forgot-email").value.trim();
+            if(!email) return showToast("ERR: Enter email");
+            const og = btn.innerHTML; btn.innerHTML = "WAIT..."; btn.disabled = true;
+            try {
+                await fetch(`${API_BASE}/auth/reset-password`, { 
+                    method: "POST", headers: { "Content-Type": "application/json" }, 
+                    body: JSON.stringify({ email }) 
+                });
+                showToast("Reset link sent");
+                closeModal('modal-forgot');
+            } catch(e) { showToast("ERR: Request failed"); }
+            btn.innerHTML = og; btn.disabled = false;
+        }
+    </script>
+</body>
+</html>

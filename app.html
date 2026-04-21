@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage App • PROJEX</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+        body { background-color: #000; color: #fff; font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        input { background: #0a0a0a; border: 1px solid rgba(255,255,255,0.1); color: white; transition: 0.2s; border-radius: 0; }
+        input:focus { border-color: #3b82f6; outline: none; }
+        .boxy-btn { border: 1px solid rgba(255,255,255,0.1); transition: 0.2s; }
+        .boxy-btn:hover { background-color: rgba(255,255,255,0.05); }
+        th, td { border-bottom: 1px solid rgba(255,255,255,0.05); }
+        #toast { position: fixed; bottom: 20px; right: 20px; background: #3b82f6; color: #000; padding: 12px 24px; font-family: 'JetBrains Mono', monospace; font-weight: bold; z-index: 9999; display: none; }
+        .action-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 4px 8px; font-size: 10px; cursor: pointer; transition: 0.2s; }
+        .action-btn:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+        .action-btn.primary { background: #3b82f6; color: #000; border: none; }
+        .action-btn.primary:hover { background: #60a5fa; }
+        .action-btn.danger { background: #ef4444; color: #fff; border: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <div id="toast"></div>
+    <nav class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#050505]">
+        <div class="flex items-center gap-x-4">
+            <a href="dashboard.html" class="text-gray-500 hover:text-white font-mono text-sm tracking-wider mr-4 boxy-btn px-3 py-1">← BACK</a>
+            <div onclick="copyAppId()" class="bg-[#3b82f6]/10 text-[#3b82f6] border border-[#3b82f6]/30 px-3 py-1 text-xs font-mono cursor-pointer hover:bg-[#3b82f6]/20 transition-colors" title="Click to copy">ID: <span id="nav-app-id">...</span></div>
+            <span id="nav-app-name" class="font-bold tracking-widest text-lg uppercase">LOADING...</span>
+        </div>
+        <div class="flex border border-white/10 font-mono text-xs">
+            <button onclick="switchTab('users')" id="tab-users" class="px-8 py-3 bg-[#3b82f6] text-black font-bold">USERS</button>
+            <button onclick="switchTab('licenses')" id="tab-licenses" class="px-8 py-3 text-gray-400 hover:text-white border-l border-white/10 bg-black">LICENSES</button>
+        </div>
+    </nav>
+
+    <main class="p-8 max-w-7xl mx-auto w-full">
+        <div id="view-users">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="font-mono tracking-widest text-gray-400 text-sm">USER_DATABASE</h2>
+                <button onclick="showModal('modal-create-user')" class="bg-[#3b82f6] hover:bg-blue-400 transition-colors text-black px-6 py-2 font-mono text-xs font-bold">+ ADD USER</button>
+            </div>
+            <div class="border border-white/10 bg-[#050505] overflow-x-auto">
+                <table class="w-full text-left whitespace-nowrap font-mono text-xs">
+                    <thead>
+                        <tr class="text-gray-500 bg-[#0a0a0a] border-b border-white/10">
+                            <th class="py-4 px-6 font-normal tracking-wider">USERNAME</th>
+                            <th class="py-4 px-6 font-normal tracking-wider">STATUS</th>
+                            <th class="py-4 px-6 font-normal tracking-wider">TIME_LEFT</th>
+                            <th class="py-4 px-6 font-normal tracking-wider">HWID</th>
+                            <th class="py-4 px-6 font-normal tracking-wider text-right">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table"><tr><td colspan="5" class="py-8 text-center text-gray-600">FETCHING DATA...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="view-licenses" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="font-mono tracking-widest text-gray-400 text-sm">LICENSE_KEYS</h2>
+                <button onclick="showModal('modal-create-license')" class="bg-[#3b82f6] hover:bg-blue-400 transition-colors text-black px-6 py-2 font-mono text-xs font-bold">+ GENERATE KEY</button>
+            </div>
+            <div class="border border-white/10 bg-[#050505] overflow-x-auto">
+                <table class="w-full text-left whitespace-nowrap font-mono text-xs">
+                    <thead>
+                        <tr class="text-gray-500 bg-[#0a0a0a] border-b border-white/10">
+                            <th class="py-4 px-6 font-normal tracking-wider">KEY_STRING</th>
+                            <th class="py-4 px-6 font-normal tracking-wider">STATUS</th>
+                            <th class="py-4 px-6 font-normal tracking-wider">TIME_LEFT</th>
+                            <th class="py-4 px-6 font-normal tracking-wider">HWID</th>
+                            <th class="py-4 px-6 font-normal tracking-wider text-right">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="licenses-table"><tr><td colspan="5" class="py-8 text-center text-gray-600">FETCHING DATA...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="modal-create-user" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50">
+        <div class="w-full max-w-md border border-white/10 bg-[#050505] p-8">
+            <h3 class="text-xl font-bold mb-6 tracking-widest">INITIALIZE_USER</h3>
+            <div class="space-y-4 mb-6">
+                <input id="user-username" type="text" placeholder="Username" class="w-full px-4 py-3 font-mono text-sm">
+                <input id="user-password" type="password" placeholder="Password" class="w-full px-4 py-3 font-mono text-sm">
+                <input id="user-days" type="number" placeholder="Days Valid" value="30" class="w-full px-4 py-3 font-mono text-sm">
+            </div>
+            <div class="flex gap-x-2">
+                <button onclick="hideModal('modal-create-user')" class="w-1/3 py-3 border border-white/10 text-gray-400 hover:text-white font-mono text-xs transition-colors">CANCEL</button>
+                <button onclick="createUser(this)" class="w-2/3 py-3 bg-[#3b82f6] text-black font-bold font-mono text-xs hover:bg-blue-400 transition-colors">SAVE USER</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-create-license" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50">
+        <div class="w-full max-w-md border border-white/10 bg-[#050505] p-8">
+            <h3 class="text-xl font-bold mb-6 tracking-widest">GENERATE_LICENSE</h3>
+            <label class="text-xs font-mono text-gray-400 mb-2 block tracking-widest">VALIDITY (DAYS)</label>
+            <input id="license-days" type="number" value="90" class="w-full px-4 py-4 font-mono text-3xl text-center mb-6">
+            <div class="flex gap-x-2">
+                <button onclick="hideModal('modal-create-license')" class="w-1/3 py-3 border border-white/10 text-gray-400 hover:text-white font-mono text-xs transition-colors">CANCEL</button>
+                <button onclick="createLicense(this)" class="w-2/3 py-3 bg-[#3b82f6] text-black font-bold font-mono text-xs hover:bg-blue-400 transition-colors">GENERATE</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "https://projexauth.site/v1";
+        const token = localStorage.getItem("r_auth_token");
+        if (!token) window.location.href = "auth.html";
+        function getHeaders() { return { "Content-Type": "application/json", "Authorization": `Bearer ${token}` }; }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const appId = urlParams.get('id');
+        const appName = urlParams.get('name');
+        if (!appId) window.location.href = "dashboard.html";
+
+        document.getElementById('nav-app-id').innerText = appId;
+        document.getElementById('nav-app-name').innerText = appName || 'APPLICATION';
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.innerText = msg; t.style.display = "block";
+            setTimeout(() => t.style.display = "none", 3000);
+        }
+
+        function copyAppId() {
+            navigator.clipboard.writeText(appId);
+            showToast("COPIED APP ID");
+        }
+
+        function switchTab(tab) {
+            document.getElementById('view-users').style.display = tab === 'users' ? 'block' : 'none';
+            document.getElementById('view-licenses').style.display = tab === 'licenses' ? 'block' : 'none';
+            document.getElementById('tab-users').className = `px-8 py-3 border-r border-white/10 font-mono text-xs ${tab === 'users' ? 'bg-[#3b82f6] text-black font-bold' : 'text-gray-400 hover:text-white bg-black'}`;
+            document.getElementById('tab-licenses').className = `px-8 py-3 font-mono text-xs ${tab === 'licenses' ? 'bg-[#3b82f6] text-black font-bold' : 'text-gray-400 hover:text-white bg-black'}`;
+            if(tab === 'users') fetchUsers(); else fetchLicenses();
+        }
+
+        function showModal(id) { 
+            if(id === 'modal-create-user') { document.getElementById("user-username").value = ""; document.getElementById("user-password").value = ""; }
+            document.getElementById(id).style.display = 'flex'; document.getElementById(id).classList.remove('hidden'); 
+        }
+        function hideModal(id) { document.getElementById(id).style.display = 'none'; document.getElementById(id).classList.add('hidden'); }
+
+        // --- FETCHERS ---
+        async function fetchUsers() {
+            try {
+                const res = await fetch(`${API_BASE}/users/list/${appId}`, { headers: getHeaders() });
+                const data = await res.json();
+                const tbody = document.getElementById('users-table');
+                if(!data.users || data.users.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-600">NO USERS FOUND</td></tr>`; return; }
+                
+                tbody.innerHTML = data.users.map(u => `
+                    <tr class="hover:bg-white/5 transition-colors">
+                        <td class="py-4 px-6 text-white">${u.username}</td>
+                        <td class="py-4 px-6">${u.banned ? '<span class="text-red-500 font-bold">BANNED</span>' : '<span class="text-[#3b82f6] font-bold">ACTIVE</span>'}</td>
+                        <td class="py-4 px-6 text-gray-400">${Math.max(0, Math.ceil((u.expiry - Date.now()/1000) / 86400))} DAYS</td>
+                        <td class="py-4 px-6 text-gray-500">${u.hwid_locked ? u.hwid_locked.substring(0,8) : 'UNBOUND'}</td>
+                        <td class="py-4 px-6 text-right flex gap-2 justify-end">
+                            <button onclick="extendUser('${u.username}', 30)" class="action-btn primary">+30D</button>
+                            <button onclick="toggleBanUser('${u.username}', ${u.banned})" class="action-btn ${u.banned ? 'bg-green-600 border-none text-white hover:bg-green-500' : 'danger'}">${u.banned ? 'UNBAN' : 'BAN'}</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch(e) { console.error(e); }
+        }
+
+        async function fetchLicenses() {
+            try {
+                const res = await fetch(`${API_BASE}/licenses/list/${appId}`, { headers: getHeaders() });
+                const data = await res.json();
+                const tbody = document.getElementById('licenses-table');
+                if(!data.licenses || data.licenses.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-600">NO LICENSES FOUND</td></tr>`; return; }
+                
+                tbody.innerHTML = data.licenses.map(l => `
+                    <tr class="hover:bg-white/5 transition-colors">
+                        <td class="py-4 px-6 text-[#3b82f6] cursor-pointer" onclick="navigator.clipboard.writeText('${l.key}'); showToast('COPIED KEY')">${l.key}</td>
+                        <td class="py-4 px-6">${l.banned ? '<span class="text-red-500 font-bold">BANNED</span>' : '<span class="text-[#3b82f6] font-bold">ACTIVE</span>'}</td>
+                        <td class="py-4 px-6 text-gray-400">${Math.max(0, Math.ceil((l.expiry - Date.now()/1000) / 86400))} DAYS</td>
+                        <td class="py-4 px-6 text-gray-500">${l.hwid_locked ? (l.hwid_locked||'').substring(0,8) : 'UNBOUND'}</td>
+                        <td class="py-4 px-6 text-right flex gap-2 justify-end">
+                            <button onclick="extendLicense('${l.key}', 30)" class="action-btn primary">+30D</button>
+                            <button onclick="toggleBanLicense('${l.key}', ${l.banned})" class="action-btn ${l.banned ? 'bg-green-600 border-none text-white hover:bg-green-500' : 'danger'}">${l.banned ? 'UNBAN' : 'BAN'}</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch(e) { console.error(e); }
+        }
+
+        // --- CREATORS ---
+        async function createUser(btn) {
+            const user = document.getElementById("user-username").value.trim();
+            const pass = document.getElementById("user-password").value.trim();
+            const days = parseInt(document.getElementById("user-days").value) || 30;
+            if(!user || !pass) return showToast("ERR: Missing fields");
+
+            const og = btn.innerHTML; btn.innerHTML = "SAVING..."; btn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE}/users/create`, { 
+                    method: "POST", headers: getHeaders(), 
+                    body: JSON.stringify({ username: user, password: pass, days: days, hwid_locked: false, app_id: appId }) 
+                });
+                if(!res.ok) { const data = await res.json(); throw new Error(data.detail || "Failed"); }
+                hideModal('modal-create-user'); showToast("USER CREATED"); fetchUsers();
+            } catch(e) { showToast("ERR: " + e.message); }
+            btn.innerHTML = og; btn.disabled = false;
+        }
+
+        async function createLicense(btn) {
+            const days = parseInt(document.getElementById("license-days").value) || 90;
+            const og = btn.innerHTML; btn.innerHTML = "WORKING..."; btn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE}/licenses/create`, { 
+                    method: "POST", headers: getHeaders(), 
+                    body: JSON.stringify({ days: days, app_id: appId }) 
+                });
+                if(!res.ok) throw new Error("Failed");
+                hideModal('modal-create-license'); showToast("LICENSE GENERATED"); fetchLicenses();
+            } catch(e) { showToast("ERR: " + e.message); }
+            btn.innerHTML = og; btn.disabled = false;
+        }
+
+        // --- ACTIONS ---
+        async function toggleBanUser(username, isBanned) {
+            try {
+                await fetch(`${API_BASE}/users/ban`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ username, app_id: appId, ban: isBanned === 0 }) });
+                fetchUsers(); showToast(isBanned === 0 ? "USER BANNED" : "USER RESTORED");
+            } catch(e) { showToast("ERR: Action failed"); }
+        }
+        async function extendUser(username, days) {
+            try {
+                await fetch(`${API_BASE}/users/extend`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ username, app_id: appId, days }) });
+                fetchUsers(); showToast(`ADDED ${days} DAYS`);
+            } catch(e) { showToast("ERR: Action failed"); }
+        }
+        async function toggleBanLicense(key, isBanned) {
+            try {
+                await fetch(`${API_BASE}/licenses/ban`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ key, app_id: appId, ban: isBanned === 0 }) });
+                fetchLicenses(); showToast(isBanned === 0 ? "LICENSE BANNED" : "LICENSE RESTORED");
+            } catch(e) { showToast("ERR: Action failed"); }
+        }
+        async function extendLicense(key, days) {
+            try {
+                await fetch(`${API_BASE}/licenses/extend`, { method: "POST", headers: getHeaders(), body: JSON.stringify({ key, app_id: appId, days }) });
+                fetchLicenses(); showToast(`ADDED ${days} DAYS`);
+            } catch(e) { showToast("ERR: Action failed"); }
+        }
+
+        window.onload = fetchUsers;
+    </script>
+</body>
+</html>

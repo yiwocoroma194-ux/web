@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROJEX AUTH • Enterprise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+        body { background-color: #000; color: #fff; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .boxy-btn { border: 1px solid rgba(255,255,255,0.1); transition: all 0.2s; }
+        .boxy-btn:hover { background-color: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <nav class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+        <div class="flex items-center gap-x-3">
+            <div class="bg-[#3b82f6] text-black font-bold px-2 py-1 text-sm font-mono">PA</div>
+            <span class="font-bold tracking-widest text-lg">PROJEX AUTH</span>
+        </div>
+        <div class="flex items-center gap-x-2 text-xs font-mono tracking-wider text-gray-400">
+            <a href="index.html" class="boxy-btn px-4 py-2 flex items-center gap-x-2 text-white"><span class="text-gray-500">HOME</span></a>
+            <a href="auth.html" class="bg-[#3b82f6] text-black hover:bg-blue-400 px-4 py-2 flex items-center gap-x-2 font-bold transition-colors">+ LOGIN / REGISTER</a>
+        </div>
+    </nav>
+
+    <main class="flex-1 flex flex-col items-center justify-center px-4 -mt-10">
+        <div class="flex items-center justify-center gap-x-6 mb-8">
+            <div class="w-16 h-16 bg-[#3b82f6] flex flex-col items-center justify-center text-black">
+                <div class="font-mono font-bold text-2xl">🔑</div>
+            </div>
+            <div class="flex flex-col text-left">
+                <h1 class="text-6xl font-bold tracking-tight">PROJEX AUTH</h1>
+                <h2 class="text-6xl font-bold tracking-tight text-[#3b82f6]">ENTERPRISE GRID</h2>
+            </div>
+        </div>
+
+        <p class="text-gray-400 font-mono text-sm tracking-widest uppercase mb-12 border border-white/10 px-6 py-3">
+            Community-Powered Authentication Infrastructure
+        </p>
+
+        <div class="flex items-center gap-x-4 text-xs font-mono tracking-wider mb-12">
+            <div class="boxy-btn px-6 py-3 flex items-center gap-x-3 text-gray-300">
+                <div class="w-2 h-2 bg-emerald-500"></div> HWID LOCKING
+            </div>
+            <div class="boxy-btn px-6 py-3 flex items-center gap-x-3 text-gray-300">
+                <div class="text-[#3b82f6]">👥</div> JWT SESSIONS
+            </div>
+            <div class="boxy-btn px-6 py-3 flex items-center gap-x-3 text-gray-300">
+                <div class="text-gray-500">🕒</div> REAL EMAIL OTP
+            </div>
+        </div>
+
+        <div class="flex items-center gap-x-4 font-mono text-sm tracking-wider">
+            <a href="dashboard.html" class="bg-[#3b82f6] hover:bg-blue-400 text-black px-8 py-4 flex items-center gap-x-2 font-bold transition-colors">
+                + ENTER DASHBOARD <span class="text-lg leading-none ml-2">→</span>
+            </a>
+            <a href="auth.html" class="boxy-btn px-8 py-4 flex items-center gap-x-2 text-gray-300 hover:text-white">
+                <span class="text-gray-500">🔍</span> BROWSE DOCS
+            </a>
+        </div>
+    </main>
+</body>
+</html>
